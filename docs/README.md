@@ -18,9 +18,22 @@
 
 ## Usage
 
+The docs app depends on the `rwsdk` package being built first. On a fresh clone, run:
+
 ```bash
 pnpm install
+cd ../sdk && pnpm build && cd ../docs
 pnpm dev
+```
+
+If you're actively working on the SDK alongside the docs, run the SDK watcher in one terminal and the docs dev server in another:
+
+```bash
+# terminal 1 — keep sdk built as you change it
+cd sdk && pnpm build:watch
+
+# terminal 2 — docs dev server
+cd docs && pnpm dev
 ```
 
 ## Style guide
