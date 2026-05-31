@@ -18,6 +18,8 @@ export interface ClientNavigationOptions {
   cacheStorage?: NavigationCacheStorage;
 }
 
+let currentPathKey = window.location.pathname + window.location.search;
+
 export function validateClickEvent(event: MouseEvent, target: HTMLElement) {
   // should this only work for left click?
   if (event.button !== 0) {
@@ -97,6 +99,8 @@ export async function navigate(
     scrollRestoration?.replaceEntry(href, url, nextScrollPosition);
   }
 
+  currentPathKey = window.location.pathname + window.location.search;;
+
   if (scrollToTop) {
     scrollRestoration?.setPendingScroll({
       ...nextScrollPosition,
@@ -173,9 +177,15 @@ export function initClientNavigation(opts: ClientNavigationOptions = {}) {
       await navigate(href, { history: "push", onNavigate: opts.onNavigate });
     },
     true,
-  );
+  );  
 
   window.addEventListener("popstate", async function handlePopState() {
+    const newPathKey = window.location.pathname + window.location.search;
+    const isHashOnlyChange = newPathKey === currentPathKey;
+    currentPathKey = newPathKey;
+
+    if (isHashOnlyChange) return;  // let browser handle hash scrolling natively
+
     scrollRestoration?.restorePopStateScroll();
     await opts.onNavigate?.();
     await globalThis.__rsc_callServer(null, null, "navigation");
