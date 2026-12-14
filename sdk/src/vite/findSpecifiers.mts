@@ -235,7 +235,7 @@ export function findExports(
             });
             logger("Found default export: %s", name);
           } else if (
-            matchText.includes("export {") &&
+            /export\s*\{/.test(matchText) &&
             !match.getMatch("MODULE")
           ) {
             // Local export declaration

@@ -144,6 +144,26 @@ describe("findSpecifiers", () => {
       ]);
     });
 
+    it("should find export declarations in minified code (no space after export keyword)", () => {
+      // Reproduces the format emitted by @radix-ui/themes and other minified packages
+      const code = `"use client";const R=createRef(),P=createContext();export{R as Theme,P as ThemeContext};`;
+      const results = findExports("test.js", code);
+      expect(results).toEqual([
+        {
+          name: "Theme",
+          isDefault: false,
+          alias: "Theme",
+          originalName: "R",
+        },
+        {
+          name: "ThemeContext",
+          isDefault: false,
+          alias: "ThemeContext",
+          originalName: "P",
+        },
+      ]);
+    });
+
     it("should find re-exports", () => {
       const code = `
         export { a, b as c } from 'module-a';

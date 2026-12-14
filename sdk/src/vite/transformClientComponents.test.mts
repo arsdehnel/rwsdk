@@ -437,6 +437,29 @@ export default registerClientReference(SSRModule, "/test/file.tsx", "default");
   });
 });
 
+describe("transformClientComponents (minified node_modules)", () => {
+  async function transform(code: string) {
+    const result = await transformClientComponents(code, "/test/file.tsx", {
+      environmentName: "worker",
+    });
+    return result?.code;
+  }
+
+  it("transforms minified 'use client' module (e.g. @radix-ui/themes ESM output)", async () => {
+    // Reproduces the minified format used by @radix-ui/themes — `export{...}` with no space
+    const code = `"use client";import*as e from"react";const R=e.forwardRef(()=>{});const P=e.createContext(void 0);export{R as Theme,P as ThemeContext};`;
+    expect((await transform(code)) ?? "").toEqual(
+      `import { ssrLoadModule } from "rwsdk/__ssr_bridge";
+import { registerClientReference } from "rwsdk/worker";
+const SSRModule = await ssrLoadModule("/test/file.tsx");
+const R_Theme = registerClientReference(SSRModule, "/test/file.tsx", "Theme");
+const P_ThemeContext = registerClientReference(SSRModule, "/test/file.tsx", "ThemeContext");
+export { R_Theme as Theme, P_ThemeContext as ThemeContext };
+`,
+    );
+  });
+});
+
 describe("transformClientComponents logic branches (from transformClientComponents.mts)", () => {
   it("returns code as-is if file does not start with 'use client'", async () => {
     const code = "const foo = 1;";
